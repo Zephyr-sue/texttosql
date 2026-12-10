@@ -1,0 +1,194 @@
+questions:
+  # --- EASY (5 single-table questions) ---
+  - id: easy_1
+    difficulty: easy
+    question: "How many artists are in the database?"
+    reference_sql: "SELECT COUNT(*) AS artist_count FROM Artist;"
+
+  - id: easy_2
+    difficulty: easy
+    question: "List the first 5 genres ordered alphabetically by name."
+    reference_sql: "SELECT Name FROM Genre ORDER BY Name ASC LIMIT 5;"
+
+  - id: easy_3
+    difficulty: easy
+    question: "Which customers live in Brazil? Return their first name, last name, and city."
+    reference_sql: "SELECT FirstName, LastName, City FROM Customer WHERE Country = 'Brazil' ORDER BY LastName, FirstName;"
+
+  - id: easy_4
+    difficulty: easy
+    question: "What are the top 5 longest tracks by duration in milliseconds? Return track name and milliseconds."
+    reference_sql: "SELECT Name, Milliseconds FROM Track ORDER BY Milliseconds DESC LIMIT 5;"
+
+  - id: easy_5
+    difficulty: easy
+    question: "How many employees have the title 'Sales Support Agent'?"
+    reference_sql: "SELECT COUNT(*) AS count FROM Employee WHERE Title = 'Sales Support Agent';"
+
+  # --- MEDIUM (10 joins, aggregation, grouping questions) ---
+  - id: medium_1
+    difficulty: medium
+    question: "Which 5 customers spent the most in total? Return first name, last name, and total spent."
+    reference_sql: >
+      SELECT c.FirstName, c.LastName, ROUND(SUM(i.Total), 2) AS TotalSpent
+      FROM Customer c
+      JOIN Invoice i ON c.CustomerId = i.CustomerId
+      GROUP BY c.CustomerId, c.FirstName, c.LastName
+      ORDER BY TotalSpent DESC
+      LIMIT 5;
+
+  - id: medium_2
+    difficulty: medium
+    question: "How many albums does each artist have? Show the top 5 artists by album count."
+    reference_sql: >
+      SELECT ar.Name, COUNT(al.AlbumId) AS AlbumCount
+      FROM Artist ar
+      JOIN Album al ON ar.ArtistId = al.ArtistId
+      GROUP BY ar.ArtistId, ar.Name
+      ORDER BY AlbumCount DESC, ar.Name ASC
+      LIMIT 5;
+
+  - id: medium_3
+    difficulty: medium
+    question: "How many tracks are in each genre? Return genre name and track count ordered from highest to lowest."
+    reference_sql: >
+      SELECT g.Name, COUNT(t.TrackId) AS TrackCount
+      FROM Genre g
+      JOIN Track t ON g.GenreId = t.GenreId
+      GROUP BY g.GenreId, g.Name
+      ORDER BY TrackCount DESC;
+
+  - id: medium_4
+    difficulty: medium
+    question: "What is the total invoice revenue by billing country? Return the top 5 countries."
+    reference_sql: >
+      SELECT BillingCountry, ROUND(SUM(Total), 2) AS Revenue
+      FROM Invoice
+      GROUP BY BillingCountry
+      ORDER BY Revenue DESC
+      LIMIT 5;
+
+  - id: medium_5
+    difficulty: medium
+    question: "List all albums by the artist 'AC/DC'."
+    reference_sql: >
+      SELECT al.Title
+      FROM Album al
+      JOIN Artist ar ON al.ArtistId = ar.ArtistId
+      WHERE ar.Name = 'AC/DC'
+      ORDER BY al.Title;
+
+  - id: medium_6
+    difficulty: medium
+    question: "How many customers are assigned to each sales support representative? Return employee first name, last name, and customer count."
+    reference_sql: >
+      SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS CustomerCount
+      FROM Employee e
+      JOIN Customer c ON e.EmployeeId = c.SupportRepId
+      GROUP BY e.EmployeeId, e.FirstName, e.LastName
+      ORDER BY CustomerCount DESC;
+
+  - id: medium_7
+    difficulty: medium
+    question: "What is the average track price for each media type? Return media type name and average price rounded to 2 decimal places."
+    reference_sql: >
+      SELECT m.Name, ROUND(AVG(t.UnitPrice), 2) AS AvgPrice
+      FROM MediaType m
+      JOIN Track t ON m.MediaTypeId = t.MediaTypeId
+      GROUP BY m.MediaTypeId, m.Name
+      ORDER BY AvgPrice DESC;
+
+  - id: medium_8
+    difficulty: medium
+    question: "How many tracks are in each playlist? Show the top 5 playlists by track count."
+    reference_sql: >
+      SELECT p.Name, COUNT(pt.TrackId) AS TrackCount
+      FROM Playlist p
+      JOIN PlaylistTrack pt ON p.PlaylistId = pt.PlaylistId
+      GROUP BY p.PlaylistId, p.Name
+      ORDER BY TrackCount DESC, p.Name ASC
+      LIMIT 5;
+
+  - id: medium_9
+    difficulty: medium
+    question: "Which 5 tracks have been purchased the most times (by total quantity sold)?"
+    reference_sql: >
+      SELECT t.Name, SUM(il.Quantity) AS TotalQty
+      FROM Track t
+      JOIN InvoiceLine il ON t.TrackId = il.TrackId
+      GROUP BY t.TrackId, t.Name
+      ORDER BY TotalQty DESC, t.Name ASC
+      LIMIT 5;
+
+  - id: medium_10
+    difficulty: medium
+    question: "What is the total number of invoices and total revenue in each year?"
+    reference_sql: >
+      SELECT strftime('%Y', InvoiceDate) AS Year, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS Revenue
+      FROM Invoice
+      GROUP BY strftime('%Y', InvoiceDate)
+      ORDER BY Year ASC;
+
+  # --- HARD (5 multi-join, subquery, date logic questions) ---
+  - id: hard_1
+    difficulty: hard
+    question: "Which 5 artists generated the highest total sales revenue across all invoice lines?"
+    reference_sql: >
+      SELECT ar.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS Revenue
+      FROM Artist ar
+      JOIN Album al ON ar.ArtistId = al.ArtistId
+      JOIN Track t ON al.AlbumId = t.AlbumId
+      JOIN InvoiceLine il ON t.TrackId = il.TrackId
+      GROUP BY ar.ArtistId, ar.Name
+      ORDER BY Revenue DESC
+      LIMIT 5;
+
+  - id: hard_2
+    difficulty: hard
+    question: "Which genre generated the highest total revenue in the year 2022? Return the genre name and revenue."
+    reference_sql: >
+      SELECT g.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS Revenue
+      FROM Genre g
+      JOIN Track t ON g.GenreId = t.GenreId
+      JOIN InvoiceLine il ON t.TrackId = il.TrackId
+      JOIN Invoice i ON il.InvoiceId = i.InvoiceId
+      WHERE strftime('%Y', i.InvoiceDate) = '2022'
+      GROUP BY g.GenreId, g.Name
+      ORDER BY Revenue DESC
+      LIMIT 1;
+
+  - id: hard_3
+    difficulty: hard
+    question: "List the names of customers who spent more than the average total spending per customer."
+    reference_sql: >
+      WITH CustomerTotals AS (
+        SELECT c.CustomerId, c.FirstName, c.LastName, SUM(i.Total) AS TotalSpent
+        FROM Customer c
+        JOIN Invoice i ON c.CustomerId = i.CustomerId
+        GROUP BY c.CustomerId, c.FirstName, c.LastName
+      )
+      SELECT FirstName, LastName, ROUND(TotalSpent, 2) AS TotalSpent
+      FROM CustomerTotals
+      WHERE TotalSpent > (SELECT AVG(TotalSpent) FROM CustomerTotals)
+      ORDER BY TotalSpent DESC;
+
+  - id: hard_4
+    difficulty: hard
+    question: "Which tracks have never been purchased? Return the count of unpurchased tracks."
+    reference_sql: >
+      SELECT COUNT(*) AS UnpurchasedCount
+      FROM Track t
+      LEFT JOIN InvoiceLine il ON t.TrackId = il.TrackId
+      WHERE il.InvoiceLineId IS NULL;
+
+  - id: hard_5
+    difficulty: hard
+    question: "For each sales support agent, what was their total sales revenue in 2021? Return employee first name, last name, and total sales."
+    reference_sql: >
+      SELECT e.FirstName, e.LastName, ROUND(SUM(i.Total), 2) AS TotalSales
+      FROM Employee e
+      JOIN Customer c ON e.EmployeeId = c.SupportRepId
+      JOIN Invoice i ON c.CustomerId = i.CustomerId
+      WHERE strftime('%Y', i.InvoiceDate) = '2021'
+      GROUP BY e.EmployeeId, e.FirstName, e.LastName
+      ORDER BY TotalSales DESC;

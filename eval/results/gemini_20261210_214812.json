@@ -1,0 +1,237 @@
+{
+  "provider": "gemini",
+  "use_retrieval": false,
+  "timestamp": "2026-12-10T21:48:12",
+  "total_questions": 20,
+  "correct": 18,
+  "accuracy_overall": 90.0,
+  "accuracy_by_difficulty": {
+    "easy": 100.0,
+    "medium": 90.0,
+    "hard": 80.0
+  },
+  "avg_attempts": 1.05,
+  "avg_time_seconds": 6.89,
+  "details": [
+    {
+      "id": "easy_1",
+      "difficulty": "easy",
+      "question": "How many artists are in the database?",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 4.92,
+      "agent_sql": "SELECT COUNT(*) FROM Artist LIMIT 100",
+      "reference_sql": "SELECT COUNT(*) AS artist_count FROM Artist;",
+      "error": null
+    },
+    {
+      "id": "easy_2",
+      "difficulty": "easy",
+      "question": "List the first 5 genres ordered alphabetically by name.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 2.72,
+      "agent_sql": "SELECT Name FROM Genre ORDER BY Name ASC LIMIT 5",
+      "reference_sql": "SELECT Name FROM Genre ORDER BY Name ASC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "easy_3",
+      "difficulty": "easy",
+      "question": "Which customers live in Brazil? Return their first name, last name, and city.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 23.41,
+      "agent_sql": "SELECT FirstName, LastName, City FROM Customer WHERE Country = 'Brazil' LIMIT 100",
+      "reference_sql": "SELECT FirstName, LastName, City FROM Customer WHERE Country = 'Brazil' ORDER BY LastName, FirstName;",
+      "error": null
+    },
+    {
+      "id": "easy_4",
+      "difficulty": "easy",
+      "question": "What are the top 5 longest tracks by duration in milliseconds? Return track name and milliseconds.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 5.43,
+      "agent_sql": "SELECT Name, Milliseconds FROM Track ORDER BY Milliseconds DESC LIMIT 5",
+      "reference_sql": "SELECT Name, Milliseconds FROM Track ORDER BY Milliseconds DESC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "easy_5",
+      "difficulty": "easy",
+      "question": "How many employees have the title 'Sales Support Agent'?",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 12.77,
+      "agent_sql": "SELECT COUNT(*) FROM Employee WHERE Title = 'Sales Support Agent' LIMIT 100",
+      "reference_sql": "SELECT COUNT(*) AS count FROM Employee WHERE Title = 'Sales Support Agent';",
+      "error": null
+    },
+    {
+      "id": "medium_1",
+      "difficulty": "medium",
+      "question": "Which 5 customers spent the most in total? Return first name, last name, and total spent.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 3.46,
+      "agent_sql": "SELECT c.FirstName, c.LastName, SUM(i.Total) AS TotalSpent FROM Customer AS c JOIN Invoice AS i ON c.CustomerId = i.CustomerId GROUP BY c.CustomerId ORDER BY TotalSpent DESC LIMIT 5",
+      "reference_sql": "SELECT c.FirstName, c.LastName, ROUND(SUM(i.Total), 2) AS TotalSpent FROM Customer c JOIN Invoice i ON c.CustomerId = i.CustomerId GROUP BY c.CustomerId, c.FirstName, c.LastName ORDER BY TotalSpent DESC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "medium_2",
+      "difficulty": "medium",
+      "question": "How many albums does each artist have? Show the top 5 artists by album count.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 4.57,
+      "agent_sql": "SELECT T1.Name, COUNT(T2.AlbumId) AS AlbumCount FROM Artist AS T1 JOIN Album AS T2 ON T1.ArtistId = T2.ArtistId GROUP BY T1.ArtistId ORDER BY AlbumCount DESC LIMIT 5",
+      "reference_sql": "SELECT ar.Name, COUNT(al.AlbumId) AS AlbumCount FROM Artist ar JOIN Album al ON ar.ArtistId = al.ArtistId GROUP BY ar.ArtistId, ar.Name ORDER BY AlbumCount DESC, ar.Name ASC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "medium_3",
+      "difficulty": "medium",
+      "question": "How many tracks are in each genre? Return genre name and track count ordered from highest to lowest.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 4.59,
+      "agent_sql": "SELECT g.\"Name\", COUNT(t.\"TrackId\") AS TrackCount FROM \"Genre\" AS g LEFT JOIN \"Track\" AS t ON g.\"GenreId\" = t.\"GenreId\" GROUP BY g.\"GenreId\", g.\"Name\" ORDER BY TrackCount DESC LIMIT 100",
+      "reference_sql": "SELECT g.Name, COUNT(t.TrackId) AS TrackCount FROM Genre g JOIN Track t ON g.GenreId = t.GenreId GROUP BY g.GenreId, g.Name ORDER BY TrackCount DESC;",
+      "error": null
+    },
+    {
+      "id": "medium_4",
+      "difficulty": "medium",
+      "question": "What is the total invoice revenue by billing country? Return the top 5 countries.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 3.57,
+      "agent_sql": "SELECT BillingCountry, SUM(Total) AS TotalRevenue FROM Invoice GROUP BY BillingCountry ORDER BY TotalRevenue DESC LIMIT 5",
+      "reference_sql": "SELECT BillingCountry, ROUND(SUM(Total), 2) AS Revenue FROM Invoice GROUP BY BillingCountry ORDER BY Revenue DESC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "medium_5",
+      "difficulty": "medium",
+      "question": "List all albums by the artist 'AC/DC'.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 2.39,
+      "agent_sql": "SELECT Album.Title FROM Album JOIN Artist ON Album.ArtistId = Artist.ArtistId WHERE Artist.Name = 'AC/DC' LIMIT 100",
+      "reference_sql": "SELECT al.Title FROM Album al JOIN Artist ar ON al.ArtistId = ar.ArtistId WHERE ar.Name = 'AC/DC' ORDER BY al.Title;",
+      "error": null
+    },
+    {
+      "id": "medium_6",
+      "difficulty": "medium",
+      "question": "How many customers are assigned to each sales support representative? Return employee first name, last name, and customer count.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 2.92,
+      "agent_sql": "SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS CustomerCount FROM Employee AS e LEFT JOIN Customer AS c ON e.EmployeeId = c.SupportRepId WHERE e.Title LIKE '%Sales Support Agent%' GROUP BY e.EmployeeId, e.FirstName, e.LastName LIMIT 100",
+      "reference_sql": "SELECT e.FirstName, e.LastName, COUNT(c.CustomerId) AS CustomerCount FROM Employee e JOIN Customer c ON e.EmployeeId = c.SupportRepId GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY CustomerCount DESC;",
+      "error": null
+    },
+    {
+      "id": "medium_7",
+      "difficulty": "medium",
+      "question": "What is the average track price for each media type? Return media type name and average price rounded to 2 decimal places.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 3.37,
+      "agent_sql": "SELECT T1.\"Name\", ROUND(AVG(T2.\"UnitPrice\"), 2) FROM \"MediaType\" AS T1 JOIN \"Track\" AS T2 ON T1.\"MediaTypeId\" = T2.\"MediaTypeId\" GROUP BY T1.\"MediaTypeId\" LIMIT 100",
+      "reference_sql": "SELECT m.Name, ROUND(AVG(t.UnitPrice), 2) AS AvgPrice FROM MediaType m JOIN Track t ON m.MediaTypeId = t.MediaTypeId GROUP BY m.MediaTypeId, m.Name ORDER BY AvgPrice DESC;",
+      "error": null
+    },
+    {
+      "id": "medium_8",
+      "difficulty": "medium",
+      "question": "How many tracks are in each playlist? Show the top 5 playlists by track count.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 2.62,
+      "agent_sql": "SELECT t2.Name, COUNT(t1.TrackId) AS TrackCount FROM PlaylistTrack AS t1 JOIN Playlist AS t2 ON t1.PlaylistId = t2.PlaylistId GROUP BY t1.PlaylistId, t2.Name ORDER BY TrackCount DESC LIMIT 5",
+      "reference_sql": "SELECT p.Name, COUNT(pt.TrackId) AS TrackCount FROM Playlist p JOIN PlaylistTrack pt ON p.PlaylistId = pt.PlaylistId GROUP BY p.PlaylistId, p.Name ORDER BY TrackCount DESC, p.Name ASC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "medium_9",
+      "difficulty": "medium",
+      "question": "Which 5 tracks have been purchased the most times (by total quantity sold)?",
+      "correct": false,
+      "attempts": 1,
+      "elapsed_seconds": 2.52,
+      "agent_sql": "SELECT T.Name, SUM(IL.Quantity) AS TotalQuantity FROM Track AS T JOIN InvoiceLine AS IL ON T.TrackId = IL.TrackId GROUP BY T.TrackId, T.Name ORDER BY TotalQuantity DESC LIMIT 5",
+      "reference_sql": "SELECT t.Name, SUM(il.Quantity) AS TotalQty FROM Track t JOIN InvoiceLine il ON t.TrackId = il.TrackId GROUP BY t.TrackId, t.Name ORDER BY TotalQty DESC, t.Name ASC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "medium_10",
+      "difficulty": "medium",
+      "question": "What is the total number of invoices and total revenue in each year?",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 3.04,
+      "agent_sql": "SELECT STRFTIME('%Y', InvoiceDate) AS Year, COUNT(InvoiceId) AS TotalInvoices, SUM(Total) AS TotalRevenue FROM Invoice GROUP BY STRFTIME('%Y', InvoiceDate) LIMIT 100",
+      "reference_sql": "SELECT strftime('%Y', InvoiceDate) AS Year, COUNT(*) AS InvoiceCount, ROUND(SUM(Total), 2) AS Revenue FROM Invoice GROUP BY strftime('%Y', InvoiceDate) ORDER BY Year ASC;",
+      "error": null
+    },
+    {
+      "id": "hard_1",
+      "difficulty": "hard",
+      "question": "Which 5 artists generated the highest total sales revenue across all invoice lines?",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 2.51,
+      "agent_sql": "SELECT Artist.Name, SUM(InvoiceLine.UnitPrice * InvoiceLine.Quantity) AS TotalRevenue FROM Artist JOIN Album ON Artist.ArtistId = Album.ArtistId JOIN Track ON Album.AlbumId = Track.AlbumId JOIN InvoiceLine ON Track.TrackId = InvoiceLine.TrackId GROUP BY Artist.ArtistId, Artist.Name ORDER BY TotalRevenue DESC LIMIT 5",
+      "reference_sql": "SELECT ar.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS Revenue FROM Artist ar JOIN Album al ON ar.ArtistId = al.ArtistId JOIN Track t ON al.AlbumId = t.AlbumId JOIN InvoiceLine il ON t.TrackId = il.TrackId GROUP BY ar.ArtistId, ar.Name ORDER BY Revenue DESC LIMIT 5;",
+      "error": null
+    },
+    {
+      "id": "hard_2",
+      "difficulty": "hard",
+      "question": "Which genre generated the highest total revenue in the year 2022? Return the genre name and revenue.",
+      "correct": true,
+      "attempts": 2,
+      "elapsed_seconds": 44.48,
+      "agent_sql": "SELECT T2.Name AS GenreName, SUM(T1.UnitPrice * T1.Quantity) AS Revenue FROM InvoiceLine AS T1 JOIN Track AS T3 ON T1.TrackId = T3.TrackId JOIN Genre AS T2 ON T3.GenreId = T2.GenreId JOIN Invoice AS T4 ON T1.InvoiceId = T4.InvoiceId WHERE STRFTIME('%Y', T4.InvoiceDate) = '2022' GROUP BY T2.GenreId, T2.Name ORDER BY Revenue DESC LIMIT 1",
+      "reference_sql": "SELECT g.Name, ROUND(SUM(il.UnitPrice * il.Quantity), 2) AS Revenue FROM Genre g JOIN Track t ON g.GenreId = t.GenreId JOIN InvoiceLine il ON t.TrackId = il.TrackId JOIN Invoice i ON il.InvoiceId = i.InvoiceId WHERE strftime('%Y', i.InvoiceDate) = '2022' GROUP BY g.GenreId, g.Name ORDER BY Revenue DESC LIMIT 1;",
+      "error": null
+    },
+    {
+      "id": "hard_3",
+      "difficulty": "hard",
+      "question": "List the names of customers who spent more than the average total spending per customer.",
+      "correct": false,
+      "attempts": 1,
+      "elapsed_seconds": 3.16,
+      "agent_sql": "SELECT FirstName, LastName FROM Customer JOIN Invoice ON Customer.CustomerId = Invoice.CustomerId GROUP BY Customer.CustomerId, Customer.FirstName, Customer.LastName HAVING SUM(Invoice.Total) > (SELECT AVG(CustomerTotal) FROM (SELECT SUM(Total) AS CustomerTotal FROM Invoice GROUP BY CustomerId)) LIMIT 100",
+      "reference_sql": "WITH CustomerTotals AS (\n  SELECT c.CustomerId, c.FirstName, c.LastName, SUM(i.Total) AS TotalSpent\n  FROM Customer c\n  JOIN Invoice i ON c.CustomerId = i.CustomerId\n  GROUP BY c.CustomerId, c.FirstName, c.LastName\n) SELECT FirstName, LastName, ROUND(TotalSpent, 2) AS TotalSpent FROM CustomerTotals WHERE TotalSpent > (SELECT AVG(TotalSpent) FROM CustomerTotals) ORDER BY TotalSpent DESC;",
+      "error": null
+    },
+    {
+      "id": "hard_4",
+      "difficulty": "hard",
+      "question": "Which tracks have never been purchased? Return the count of unpurchased tracks.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 2.27,
+      "agent_sql": "SELECT COUNT(*) FROM Track WHERE NOT TrackId IN (SELECT TrackId FROM InvoiceLine) LIMIT 100",
+      "reference_sql": "SELECT COUNT(*) AS UnpurchasedCount FROM Track t LEFT JOIN InvoiceLine il ON t.TrackId = il.TrackId WHERE il.InvoiceLineId IS NULL;",
+      "error": null
+    },
+    {
+      "id": "hard_5",
+      "difficulty": "hard",
+      "question": "For each sales support agent, what was their total sales revenue in 2021? Return employee first name, last name, and total sales.",
+      "correct": true,
+      "attempts": 1,
+      "elapsed_seconds": 3.0,
+      "agent_sql": "SELECT E.FirstName, E.LastName, SUM(I.Total) AS TotalSales FROM Employee AS E JOIN Customer AS C ON E.EmployeeId = C.SupportRepId JOIN Invoice AS I ON C.CustomerId = I.CustomerId WHERE E.Title = 'Sales Support Agent' AND STRFTIME('%Y', I.InvoiceDate) = '2021' GROUP BY E.EmployeeId, E.FirstName, E.LastName LIMIT 100",
+      "reference_sql": "SELECT e.FirstName, e.LastName, ROUND(SUM(i.Total), 2) AS TotalSales FROM Employee e JOIN Customer c ON e.EmployeeId = c.SupportRepId JOIN Invoice i ON c.CustomerId = i.CustomerId WHERE strftime('%Y', i.InvoiceDate) = '2021' GROUP BY e.EmployeeId, e.FirstName, e.LastName ORDER BY TotalSales DESC;",
+      "error": null
+    }
+  ]
+}
