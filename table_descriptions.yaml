@@ -1,0 +1,68 @@
+# Optional human-written descriptions for tables and columns in Chinook.
+tables:
+  Album:
+    description: Music albums, each linked to a single artist.
+    columns:
+      AlbumId: Unique album identifier.
+      Title: Album title.
+      ArtistId: Foreign key referencing Artist.ArtistId.
+  Artist:
+    description: Musical artists or bands.
+    columns:
+      ArtistId: Unique artist identifier.
+      Name: Artist or band name.
+  Customer:
+    description: Store customers with contact details and assigned support rep.
+    columns:
+      CustomerId: Unique customer identifier.
+      SupportRepId: EmployeeId of the customer support representative.
+      Country: Customer billing country.
+  Employee:
+    description: Music store employees, including sales support agents.
+    columns:
+      EmployeeId: Unique employee identifier.
+      ReportsTo: EmployeeId of this employee's manager.
+      Title: Job title.
+  Genre:
+    description: Music genres such as Rock, Jazz, or Metal.
+    columns:
+      GenreId: Unique genre identifier.
+      Name: Genre name.
+  Invoice:
+    description: Customer purchase invoices with billing address and total amount.
+    columns:
+      InvoiceId: Unique invoice identifier.
+      CustomerId: Foreign key referencing Customer.CustomerId.
+      InvoiceDate: Timestamp when the invoice was issued.
+      Total: Total invoice amount in USD.
+  InvoiceLine:
+    description: Individual line items on an invoice, linking tracks to purchases.
+    columns:
+      InvoiceLineId: Unique line item identifier.
+      InvoiceId: Foreign key referencing Invoice.InvoiceId.
+      TrackId: Foreign key referencing Track.TrackId.
+      UnitPrice: Price per unit at time of purchase.
+      Quantity: Number of units purchased.
+  MediaType:
+    description: Audio file formats such as MPEG or AAC.
+    columns:
+      MediaTypeId: Unique media type identifier.
+      Name: Format name.
+  Playlist:
+    description: Named playlists containing collections of tracks.
+    columns:
+      PlaylistId: Unique playlist identifier.
+      Name: Playlist name.
+  PlaylistTrack:
+    description: Many-to-many join table linking playlists and tracks.
+    columns:
+      PlaylistId: Foreign key referencing Playlist.PlaylistId.
+      TrackId: Foreign key referencing Track.TrackId.
+  Track:
+    description: Individual songs/tracks with album, genre, duration, and price.
+    columns:
+      TrackId: Unique track identifier.
+      Name: Track title.
+      Milliseconds: Track duration in milliseconds.
+      Bytes: File size in bytes.
+      UnitPrice: Track unit price in USD.
