@@ -105,6 +105,20 @@ Results are saved to `eval/results/<provider>_<timestamp>.json`.
 | gemini | `gemini-3.5-flash-lite` | off | 100.0% | 90.0% | 80.0% | 90.0% (18/20) | 1.05 | 6.89s |
 | ollama | `qwen2.5-coder:7b` | on | - | - | - | - | - | - |
 
+### Hybrid RAG & Large-Schema Testing
+
+`schema_index.py` uses **Hybrid RAG + 1-hop Foreign-Key (FK) graph expansion**:
+- **Dense / Semantic:** FAISS + `sentence-transformers` (with a pure-Python TF-IDF cosine fallback if native DLLs are blocked).
+- **Sparse / Lexical:** Pure-Python Okapi **BM25** for exact table and column name matching.
+- **Fusion:** **Reciprocal Rank Fusion (RRF)** merges both rankings, then 1-hop FK expansion adds directly linked tables so `JOIN` queries have full context.
+
+To test retrieval on a larger schema than Chinook (11 tables), generate the 24-table `enterprise_erp.db` and run the test suite (29 tests):
+
+```bash
+python scripts/create_large_sample_db.py
+pytest -v
+```
+
 ## What Went Wrong and What I Changed
 
 - **CTEs flagged as unknown tables:** `sqlglot`'s `find_all(exp.Table)` returns CTE names (e.g., `WITH CustomerTotals AS (...)`). Fixed in `safety.py` by collecting `exp.CTE` aliases and excluding them from the schema table check.
