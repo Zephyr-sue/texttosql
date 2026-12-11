@@ -112,12 +112,20 @@ Results are saved to `eval/results/<provider>_<timestamp>.json`.
 - **Sparse / Lexical:** Pure-Python Okapi **BM25** for exact table and column name matching.
 - **Fusion:** **Reciprocal Rank Fusion (RRF)** merges both rankings, then 1-hop FK expansion adds directly linked tables so `JOIN` queries have full context.
 
-To test retrieval on a larger schema than Chinook (11 tables), generate the 24-table `enterprise_erp.db` and run the test suite (29 tests):
+To test retrieval on a larger schema than Chinook (11 tables), generate the 24-table `enterprise_erp.db` and run the test suite (29 tests) and evaluation:
 
 ```bash
 python scripts/create_large_sample_db.py
 pytest -v
+python eval/run_eval.py --provider gemini --retrieval on --questions eval/erp_questions.yaml
 ```
+
+#### Enterprise ERP (24 tables, 10 questions) Results
+
+| Provider | Model | Table Retrieval | Easy (3) | Medium (4) | Hard (3) | Overall (10) | Avg Attempts | Avg Time |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| gemini | `gemini-3.5-flash-lite` | on (Hybrid RAG) | 100.0% | 50.0% | 66.7% | 70.0% (7/10) | 1.00 | 7.95s |
+| gemini | `gemini-3.5-flash-lite` | off | 100.0% | 50.0% | 66.7% | 70.0% (7/10) | 1.10 | 4.15s |
 
 ## What Went Wrong and What I Changed
 

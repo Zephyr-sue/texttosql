@@ -1,0 +1,83 @@
+questions:
+  - id: erp_easy_1
+    difficulty: easy
+    question: How many employees are in the company?
+    reference_sql: SELECT COUNT(*) FROM employees;
+
+  - id: erp_easy_2
+    difficulty: easy
+    question: List all warehouse cities and their countries.
+    reference_sql: SELECT city, country FROM warehouses;
+
+  - id: erp_easy_3
+    difficulty: easy
+    question: What are the names and budgets of all departments?
+    reference_sql: SELECT name, budget FROM departments;
+
+  - id: erp_medium_1
+    difficulty: medium
+    question: Which products are stored in Seattle and in what quantity?
+    reference_sql: >
+      SELECT p.product_name, i.quantity_on_hand
+      FROM inventory i
+      JOIN warehouses w ON i.warehouse_id = w.warehouse_id
+      JOIN products p ON i.product_id = p.product_id
+      WHERE w.city = 'Seattle';
+
+  - id: erp_medium_2
+    difficulty: medium
+    question: Show total sales order amount per customer company name.
+    reference_sql: >
+      SELECT c.company_name, SUM(so.total_amount) AS total_spent
+      FROM customers c
+      JOIN sales_orders so ON c.customer_id = so.customer_id
+      GROUP BY c.customer_id, c.company_name;
+
+  - id: erp_medium_3
+    difficulty: medium
+    question: Which support tickets are currently Open and who is assigned to them?
+    reference_sql: >
+      SELECT st.ticket_id, e.first_name, e.last_name
+      FROM support_tickets st
+      JOIN employees e ON st.assigned_employee_id = e.employee_id
+      WHERE st.status = 'Open';
+
+  - id: erp_medium_4
+    difficulty: medium
+    question: List all unpaid invoices with the customer company name.
+    reference_sql: >
+      SELECT i.invoice_id, c.company_name
+      FROM invoices i
+      JOIN sales_orders so ON i.order_id = so.order_id
+      JOIN customers c ON so.customer_id = c.customer_id
+      WHERE i.paid = 0;
+
+  - id: erp_hard_1
+    difficulty: hard
+    question: Which marketing campaign generated the most converted leads?
+    reference_sql: >
+      SELECT mc.name, COUNT(l.lead_id) AS converted_count
+      FROM marketing_campaigns mc
+      JOIN leads l ON mc.campaign_id = l.campaign_id
+      WHERE l.converted = 1
+      GROUP BY mc.campaign_id, mc.name
+      ORDER BY converted_count DESC
+      LIMIT 1;
+
+  - id: erp_hard_2
+    difficulty: hard
+    question: What is the total expense amount per project name?
+    reference_sql: >
+      SELECT p.project_name, SUM(ex.amount) AS total_expenses
+      FROM projects p
+      JOIN expenses ex ON p.project_id = ex.project_id
+      GROUP BY p.project_id, p.project_name;
+
+  - id: erp_hard_3
+    difficulty: hard
+    question: Which supplier provides the Edge Server product?
+    reference_sql: >
+      SELECT s.company_name
+      FROM suppliers s
+      JOIN products p ON s.supplier_id = p.supplier_id
+      WHERE p.product_name = 'Edge Server';

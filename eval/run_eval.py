@@ -40,9 +40,10 @@ def run_evaluation(
     provider: str | None = None,
     use_retrieval: bool = True,
     limit: int | None = None,
+    questions_file: Path | None = None,
 ) -> dict[str, Any]:
     """Run all evaluation questions and return summary metrics + per-question details."""
-    questions_path = PROJECT_ROOT / "eval" / "questions.yaml"
+    questions_path = questions_file or (PROJECT_ROOT / "eval" / "questions.yaml")
     with questions_path.open("r", encoding="utf-8") as f:
         items = yaml.safe_load(f)["questions"]
 
@@ -146,12 +147,19 @@ def main() -> None:
         help="Enable or disable table retrieval",
     )
     parser.add_argument("--limit", type=int, default=None, help="Run only first N questions")
+    parser.add_argument(
+        "--questions",
+        type=Path,
+        default=None,
+        help="Path to questions YAML file (defaults to eval/questions.yaml)",
+    )
     args = parser.parse_args()
 
     run_evaluation(
         provider=args.provider,
         use_retrieval=(args.retrieval == "on"),
         limit=args.limit,
+        questions_file=args.questions,
     )
 
 
