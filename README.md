@@ -101,7 +101,7 @@ Results are saved to `eval/results/<provider>_<timestamp>.json`.
 
 | Provider | Model | Table Retrieval | Easy (5) | Medium (10) | Hard (5) | Overall (20) | Avg Attempts | Avg Time |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| gemini | `gemini-3.5-flash-lite` | on | 100.0% | 90.0% | 80.0% | 90.0% (18/20) | 1.00 | 19.46s |
+| gemini | `gemini-3.5-flash-lite` | on (Hybrid RAG) | 100.0% | 90.0% | 80.0% | 90.0% (18/20) | 1.00 | 7.51s |
 | gemini | `gemini-3.5-flash-lite` | off | 100.0% | 90.0% | 80.0% | 90.0% (18/20) | 1.05 | 6.89s |
 | ollama | `qwen2.5-coder:7b` | on | - | - | - | - | - | - |
 
