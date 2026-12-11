@@ -74,8 +74,62 @@ class _PurePythonTFIDFIndex:
         return [doc for _, _, doc in scored[:k]]
 
 
+class _PurePythonBM25Index:
+    """Zero-dependency Okapi BM25 lexical retriever for exact table/column matching."""
+
+    def __init__(self, docs: list[Document], k1: float = 1.5, b: float = 0.75) -> None:
+        self.docs = docs
+        self.k1 = k1
+        self.b = b
+        self._doc_tokens = [_tokenize(d.page_content) for d in docs]
+        self._doc_tf = [Counter(tokens) for tokens in self._doc_tokens]
+        n_docs = len(docs)
+        self._avgdl = (
+            sum(len(t) for t in self._doc_tokens) / n_docs if n_docs else 1.0
+        )
+        df: Counter[str] = Counter()
+        for tokens in self._doc_tokens:
+            df.update(set(tokens))
+        self._idf = {
+            term: math.log((n_docs - freq + 0.5) / (freq + 0.5) + 1.0)
+            for term, freq in df.items()
+        }
+
+    def similarity_search(self, query: str, k: int = 5) -> list[Document]:
+        q_tokens = _tokenize(query)
+        scored: list[tuple[float, int, Document]] = []
+        for idx, (doc, tf, tokens) in enumerate(
+            zip(self.docs, self._doc_tf, self._doc_tokens)
+        ):
+            dl = len(tokens)
+            score = 0.0
+            for term in q_tokens:
+                if term not in tf:
+                    continue
+                freq = tf[term]
+                idf = self._idf.get(term, 0.0)
+                denom = freq + self.k1 * (1.0 - self.b + self.b * dl / self._avgdl)
+                score += idf * (freq * (self.k1 + 1.0)) / (denom or 1.0)
+            scored.append((score, idx, doc))
+        scored.sort(key=lambda item: (-item[0], item[1]))
+        return [doc for _, _, doc in scored[:k]]
+
+
+def _reciprocal_rank_fusion(
+    ranked_lists: list[list[Document]], k: int, rrf_k: int = 60
+) -> list[str]:
+    """Merge multiple ranked document lists using Reciprocal Rank Fusion (RRF)."""
+    scores: dict[str, float] = {}
+    for docs in ranked_lists:
+        for rank, doc in enumerate(docs):
+            table = doc.metadata["table"]
+            scores[table] = scores.get(table, 0.0) + 1.0 / (rrf_k + rank + 1)
+    ordered = sorted(scores.items(), key=lambda item: -item[1])
+    return [table for table, _ in ordered[:k]]
+
+
 class SchemaIndex:
-    """In-memory vector index over database tables with 1-hop foreign-key expansion."""
+    """Hybrid RAG index (Dense/TF-IDF + BM25 via RRF) with 1-hop FK expansion."""
 
     def __init__(
         self,
@@ -89,6 +143,7 @@ class SchemaIndex:
         self._table_names = self.db.get_table_names()
         self._fk_graph = self.db.get_foreign_keys()
         self._vectorstore: Any | None = None
+        self._bm25: _PurePythonBM25Index | None = None
 
     def _build_documents(self) -> list[Document]:
         """Create one short text document per table: name, description, and columns."""
@@ -118,10 +173,11 @@ class SchemaIndex:
             docs.append(Document(page_content=text, metadata={"table": table}))
         return docs
 
-    def _ensure_index(self) -> Any:
-        """Build the FAISS vector store lazily, falling back to pure-Python TF-IDF if blocked."""
-        if self._vectorstore is None:
+    def _ensure_index(self) -> tuple[Any, _PurePythonBM25Index]:
+        """Build the Dense/TF-IDF and BM25 indexes lazily."""
+        if self._vectorstore is None or self._bm25 is None:
             docs = self._build_documents()
+            self._bm25 = _PurePythonBM25Index(docs)
             try:
                 from langchain_community.vectorstores import FAISS
 
@@ -130,7 +186,7 @@ class SchemaIndex:
             except (ImportError, OSError):
                 # Fallback if Windows Application Control blocks numpy/torch/faiss DLLs
                 self._vectorstore = _PurePythonTFIDFIndex(docs)
-        return self._vectorstore
+        return self._vectorstore, self._bm25
 
     def select_tables(
         self,
@@ -138,7 +194,7 @@ class SchemaIndex:
         k: int = 5,
         use_retrieval: bool | None = None,
     ) -> list[str]:
-        """Return relevant table names for `question`, plus FK-linked neighbors.
+        """Return relevant table names for `question` using Hybrid RAG + FK expansion.
 
         When the database has 8 or fewer tables, or when retrieval is disabled,
         all tables are returned.
@@ -150,9 +206,11 @@ class SchemaIndex:
         if not use_retrieval or len(self._table_names) <= 8:
             return list(self._table_names)
 
-        store = self._ensure_index()
-        results = store.similarity_search(question, k=min(k, len(self._table_names)))
-        selected = {doc.metadata["table"] for doc in results}
+        store, bm25 = self._ensure_index()
+        candidate_k = min(max(k * 2, k), len(self._table_names))
+        dense_results = store.similarity_search(question, k=candidate_k)
+        bm25_results = bm25.similarity_search(question, k=candidate_k)
+        selected = set(_reciprocal_rank_fusion([dense_results, bm25_results], k=k))
 
         # Include tables directly linked by foreign keys so joins have full context
         with_neighbors = set(selected)
